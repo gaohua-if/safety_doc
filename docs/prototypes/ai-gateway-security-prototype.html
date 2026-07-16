@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 模型网关安全原型</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--bg:#f4f6f8;--panel:#fff;--ink:#17212b;--muted:#66717d;--line:#dce2e8;--nav:#14283b;--brand:#126b68;--ok:#137a4d;--warn:#9a6500;--bad:#b42318;--soft:#e9f4f3}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+    aside{background:var(--nav);color:#e9f0f5;padding:24px 16px;position:sticky;top:0;height:100vh}.brand{font-size:18px;font-weight:700;margin:0 8px 6px}.subbrand{color:#9fb0bf;font-size:12px;margin:0 8px 24px}
+    nav button{display:block;width:100%;border:0;background:transparent;color:#cbd7e0;text-align:left;padding:11px 12px;border-radius:7px;margin:5px 0}nav button.active,nav button:hover{background:#214158;color:#fff}
+    .main{min-width:0}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}.topmeta{display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:#fff;color:var(--muted);font-size:12px}
+    .content{padding:24px;max-width:1450px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:20px}.page h1{font-size:25px;margin:0 0 5px}.lead{color:var(--muted);margin:0}
+    .grid{display:grid;gap:16px}.two{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr)}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 1px 2px #14283b0c}.card h2{font-size:16px;margin:0 0 14px}.field{margin-bottom:14px}.field label{display:block;font-weight:650;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #bdc7d0;border-radius:6px;padding:9px;background:#fff}.field textarea{min-height:150px;resize:vertical}
+    .btn{border:1px solid #aab6c0;border-radius:6px;background:#fff;padding:8px 13px;color:var(--ink)}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.danger{border-color:#e5a6a0;color:var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap}
+    .notice{border-left:4px solid var(--brand);background:var(--soft);padding:11px 13px;margin:12px 0;border-radius:4px}.notice.warn{border-color:var(--warn);background:#fff7e8}.notice.bad{border-color:var(--bad);background:#fff1f0}.notice.ok{border-color:var(--ok);background:#edf9f2}
+    table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);background:#f8fafb}.status{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;background:#eef1f4}.status.ok{background:#e8f6ee;color:var(--ok)}.status.bad{background:#feeceb;color:var(--bad)}.status.warn{background:#fff2d5;color:var(--warn)}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.req{display:inline-block;border:1px solid #9bc5c2;background:#eff9f8;color:#0d625e;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;margin:2px}.divider{height:1px;background:var(--line);margin:16px 0}.empty{padding:26px;text-align:center;color:var(--muted)}
+    .denied{display:none;background:#fff;border:1px solid #efc8c4;border-radius:10px;padding:30px;text-align:center}.denied.show{display:block}.metric{font-size:24px;font-weight:750}.muted{color:var(--muted)}
+    .modal-backdrop{display:none;position:fixed;inset:0;background:#07172488;z-index:20;align-items:center;justify-content:center}.modal-backdrop.show{display:flex}.modal{width:min(460px,90vw);background:#fff;border-radius:10px;padding:22px;box-shadow:0 20px 50px #07172455}.modal h2{margin-top:0}
+    #toast{display:none;position:fixed;right:24px;bottom:24px;background:#17212b;color:#fff;padding:11px 15px;border-radius:7px;z-index:30}#toast.show{display:block}
+    .req-drawer{position:fixed;right:-330px;top:66px;width:320px;height:calc(100vh - 66px);background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 22px #14283b18;padding:20px;z-index:10;transition:right .2s}.req-drawer.show{right:0}.req-drawer button{float:right}.req-drawer h2{margin-top:34px}.result-title{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:750}.result-meta{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-top:12px}.result-meta span:nth-child(odd){color:var(--muted)}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}aside{height:auto;position:static}nav{display:flex;overflow:auto}.two{grid-template-columns:1fr}.topbar{position:static}.content{padding:16px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">AI 模型网关</div><div class="subbrand">安全控制台 · 低保真原型</div>
+    <nav>
+      <button class="active" data-page="access">模型访问</button>
+      <button data-page="models">模型与服务</button>
+      <button data-page="groups">外部用户组</button>
+      <button data-page="events">阻断与风险</button>
+      <button data-page="policy">策略与健康</button>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="topbar"><strong id="pageTitle">模型访问</strong><div class="topmeta"><span class="pill">生产环境</span><span class="pill">策略 v3.4.2</span><label>当前角色 <select id="roleSelect"><option value="user">普通用户</option><option value="externalAdmin">外部模型授权管理员</option><option value="modelAdmin">模型/服务管理员</option><option value="securityOps">安全运营员</option><option value="auditor">审计员</option><option value="platformAdmin">平台管理员</option></select></label></div></header>
+    <main class="content">
+      <div id="denied" class="denied"><h2>当前角色无权访问此页面</h2><p>页面保持可发现，但不展示受保护数据。请切换到具备相应职责的角色。</p></div>
+
+      <section id="page-access" class="page active" data-page="access">
+        <div class="page-head"><div><h1 data-requirement="GW-FR-001">模型访问</h1><p class="lead">统一访问私有化模型和受控外部模型；只信任人员身份和最终 Prompt。</p></div><span class="req" data-requirement="GW-SR-001">GW-SR-001</span></div>
+        <div class="grid two">
+          <div class="card">
+            <h2>发起请求 <span class="req" data-requirement="GW-FR-007">GW-FR-007/008</span></h2>
+            <div class="field"><label for="modelSelect">目标模型</label><select id="modelSelect"><option value="private">芯研助手（私有化）</option><option value="external">Frontier Pro（受控外部服务）</option><option value="unauthorized">架构推理模型（未授权演示）</option></select></div>
+            <div id="externalNote" class="notice warn" hidden><strong>数据将离开公司控制域</strong><br>仅访问已准入服务实例；禁用 Web 搜索、URL 抓取、浏览器和远程联网工具。</div>
+            <div class="field"><label for="scenarioSelect">结果模拟</label><select id="scenarioSelect"><option value="allow">正常允许</option><option value="unauthorized">模型未授权</option><option value="secret">确定性内容命中</option><option value="capability">禁止联网能力</option><option value="rate">个人限流</option></select></div>
+            <div class="field"><label for="promptInput">Prompt</label><textarea id="promptInput">请解释这段有限状态机代码的时序关系。</textarea></div>
+            <div class="notice">请求不接受项目、仓库、文件等级、工具来源、“已授权”或任意上游地址作为可信字段。</div>
+            <button id="sendRequest" class="btn primary" data-requirement="GW-FR-001">发送请求</button>
+          </div>
+          <div class="card">
+            <h2>网关决定</h2><div id="requestResult" class="empty">提交请求后显示 `ALLOW` 或 `BLOCK`。</div>
+            <div class="divider"></div><h2>固定门禁顺序</h2>
+            <ol><li>人员身份与模型授权</li><li>外部用户资格与服务准入</li><li>禁止联网能力</li><li>确定性内容检测</li><li>先决定，再连接固定上游</li></ol>
+            <p><span class="req" data-requirement="GW-SR-009">GW-SR-009</span> 不自动改写、不“脱敏后放行”、不回退私有模型。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-models" class="page" data-page="models">
+        <div class="page-head"><div><h1 data-requirement="GW-FR-003">模型目录与服务实例</h1><p class="lead">固定模型、地域、地址、能力和准入版本，不接受调用方覆盖上游。</p></div><button class="btn primary admin-action" id="registerModel" data-requirement="GW-FR-004">登记服务实例</button></div>
+        <div class="card"><h2>模型目录 · 版本 catalog-47</h2><table><thead><tr><th>模型</th><th>类型</th><th>允许能力</th><th>状态</th><th>有效期</th></tr></thead><tbody><tr><td>芯研助手 32B</td><td>私有化</td><td>文本、流式</td><td><span class="status ok">ACTIVE</span></td><td>长期</td></tr><tr><td>Frontier Pro</td><td>外部托管</td><td>文本、流式；无联网工具</td><td><span class="status ok">ACTIVE</span></td><td>2026-12-31</td></tr><tr><td>Vision Preview</td><td>外部托管</td><td>图像理解</td><td><span class="status warn">PENDING_APPROVAL</span></td><td>—</td></tr></tbody></table></div>
+        <div class="card" style="margin-top:16px"><h2>已准入服务实例 <span class="req" data-requirement="GW-SR-005">GW-SR-005/007</span></h2><table><thead><tr><th>实例</th><th>地域</th><th>固定目的地</th><th>路径</th><th>准入版本</th><th>状态</th></tr></thead><tbody><tr><td>frontier-cn-01</td><td>新加坡</td><td><code>api.vendor.example:443</code></td><td><code>/v1/messages</code></td><td>admit-19</td><td><span class="status ok">ACTIVE</span></td></tr><tr><td>chip-local-a</td><td>私有云 A 区</td><td><code>10.20.8.14:8443</code></td><td><code>/v1/chat</code></td><td>admit-18</td><td><span class="status ok">ACTIVE</span></td></tr></tbody></table><div class="notice warn">供应商凭证仅保存在网关密钥系统。网关不是 HTTP/SOCKS 代理，也不会访问响应中的 URL。</div></div>
+      </section>
+
+      <section id="page-groups" class="page" data-page="groups">
+        <div class="page-head"><div><h1 data-requirement="GW-FR-006">外部模型用户组</h1><p class="lead">外部资格与具体模型授权必须同时成立。</p></div><span class="pill">组版本 ext-group-22</span></div>
+        <div class="grid two">
+          <div class="card"><h2>审批用户组成员</h2><table><thead><tr><th>人员</th><th>所属组</th><th>有效期</th><th>审批单</th><th>操作</th></tr></thead><tbody id="memberRows"><tr><td>林晓 / U1027</td><td>数字设计一组</td><td>2026-09-30</td><td>AP-260716-18</td><td><button class="btn danger remove-member">移除</button></td></tr><tr><td>陈明 / U1132</td><td>验证平台组</td><td>2026-08-31</td><td>AP-260702-09</td><td><button class="btn danger remove-member">移除</button></td></tr></tbody></table></div>
+          <div class="card"><h2>添加获批成员</h2><div class="field"><label for="memberName">人员或工号</label><input id="memberName" value="周宁 / U1208"></div><div class="field"><label for="memberExpiry">有效期</label><input id="memberExpiry" type="date" value="2026-10-31"></div><div class="field"><label for="approvalId">审批单号</label><input id="approvalId" value="AP-260716-23"></div><button id="addMember" class="btn primary admin-action" data-requirement="GW-SR-004">确认添加</button><div class="notice">成员到期或被移除后立即失去外部资格；不会因此自动获得任一模型授权。</div></div>
+        </div>
+      </section>
+
+      <section id="page-events" class="page" data-page="events">
+        <div class="page-head"><div><h1 data-requirement="GW-FR-012">阻断记录与个人风险队列</h1><p class="lead">只在单用户范围内聚合和调查，不建立跨用户关系图。</p></div><span class="req" data-requirement="GW-SR-014">GW-SR-014</span></div>
+        <div class="card"><div class="actions"><select id="filterUser"><option value="">全部用户</option><option>林晓</option><option>陈明</option></select><select id="filterModel"><option value="">全部模型</option><option>Frontier Pro</option><option>芯研助手</option></select><select id="filterReason"><option value="">全部原因</option><option>确定性凭证</option><option>外部资格</option><option>禁止能力</option></select><button class="btn" id="applyFilter">筛选</button></div><table style="margin-top:12px"><thead><tr><th>时间 / 请求</th><th>用户</th><th>模型</th><th>原因</th><th>脱敏证据</th><th>决定</th></tr></thead><tbody id="decisionRows"><tr data-user="林晓" data-model="Frontier Pro" data-reason="确定性凭证"><td>10:42 / req-8d21</td><td>林晓</td><td>Frontier Pro</td><td>确定性凭证</td><td><code>AKIA••••9Q2F</code> · EV-811</td><td><span class="status bad">BLOCK</span></td></tr><tr data-user="陈明" data-model="Frontier Pro" data-reason="外部资格"><td>09:18 / req-73bc</td><td>陈明</td><td>Frontier Pro</td><td>外部资格</td><td>无</td><td><span class="status bad">BLOCK</span></td></tr><tr data-user="林晓" data-model="芯研助手" data-reason="禁止能力"><td>昨日 / req-5ac0</td><td>林晓</td><td>芯研助手</td><td>禁止能力</td><td><code>tools[0].web_search</code></td><td><span class="status bad">BLOCK</span></td></tr></tbody></table></div>
+        <div class="card" style="margin-top:16px"><h2 data-requirement="GW-FR-014">个人风险工作队列</h2><table><thead><tr><th>归属用户</th><th>事件</th><th>同用户信号数</th><th>调查维度</th><th>状态</th></tr></thead><tbody><tr><td>林晓 / U1027</td><td>凭证重复提交 · RE-209</td><td>5</td><td>2 会话 / 1 客户端 / 1 模型</td><td><span class="status bad">OPEN</span></td></tr><tr><td>陈明 / U1132</td><td>外部调用量增长 · RE-187</td><td>12</td><td>4 会话 / 2 客户端 / 2 模型</td><td><span class="status warn">INVESTIGATING</span></td></tr></tbody></table><p class="muted">即使两个用户命中同一 HMAC 指纹，也形成两个独立事件。证据默认掩码，明文查看需要单独审批并产生二次审计。</p><button class="btn evidence-action" id="evidenceAccess" data-requirement="GW-FR-018">申请查看证据 EV-811</button></div>
+      </section>
+
+      <section id="page-policy" class="page" data-page="policy">
+        <div class="page-head"><div><h1 data-requirement="GW-FR-015">策略、配置审计与健康</h1><p class="lead">可验证版本、审批发布、快速回滚；关键安全依赖失败关闭。</p></div></div>
+        <div class="grid two"><div class="card"><h2>策略版本</h2><table><tr><th>当前版本</th><td><strong>v3.4.2</strong> <span class="status ok">ACTIVE</span></td></tr><tr><th>候选版本</th><td><strong>v3.5.0</strong> <span class="status warn">APPROVED</span></td></tr><tr><th>候选模式</th><td>新增规则先 AUDIT；确定性规则 ENFORCE</td></tr><tr><th>审批链</th><td>申请：平台管理员 / 审批：安全负责人</td></tr></table><div class="actions" style="margin-top:14px"><button id="publishPolicy" class="btn primary policy-action" data-requirement="GW-FR-015">10% 灰度发布</button><button id="rollbackPolicy" class="btn policy-action" data-requirement="GW-FR-016">回滚到 v3.4.1</button></div></div>
+          <div class="card"><h2>关键依赖健康 <span class="req" data-requirement="GW-SR-010">GW-SR-010</span></h2><table><tbody><tr><th>人员身份</th><td><span class="status ok">HEALTHY</span></td><td>故障：全部阻断</td></tr><tr><th>模型授权</th><td><span class="status ok">HEALTHY</span></td><td>故障：全部阻断</td></tr><tr><th>确定性检测</th><td><span class="status ok" id="detectorStatus">HEALTHY</span></td><td>外部阻断；私有告警</td></tr><tr><th>审计缓冲</th><td><span class="status ok">HEALTHY · 12%</span></td><td>100%：外部阻断</td></tr></tbody></table><button id="toggleDetector" class="btn danger health-action" data-requirement="GW-FR-017">模拟检测依赖故障</button></div></div>
+        <div class="card" style="margin-top:16px"><h2 data-requirement="GW-FR-020">配置与健康事件</h2><table><thead><tr><th>时间</th><th>事件</th><th>操作者</th><th>版本/结果</th></tr></thead><tbody id="auditRows"><tr><td>10:05</td><td>外部用户组成员变更</td><td>王琪</td><td>ext-group-22 · 成功</td></tr><tr><td>昨日 16:40</td><td>服务实例准入</td><td>赵凯</td><td>admit-19 · 成功</td></tr><tr><td>07-14 14:20</td><td>策略发布</td><td>平台管理员 / 安全审批</td><td>v3.4.2 · 成功</td></tr></tbody></table></div>
+      </section>
+    </main>
+  </div>
+</div>
+<aside id="reqDrawer" class="req-drawer"><button class="btn" id="closeReq">关闭</button><h2 id="reqTitle">需求追踪</h2><p id="reqBody">点击页面中的需求编号查看说明。</p></aside>
+<div id="modal" class="modal-backdrop"><div class="modal"><h2 id="modalTitle">确认操作</h2><p id="modalBody"></p><div class="actions"><button class="btn" id="modalCancel">取消</button><button class="btn primary" id="modalConfirm">确认</button></div></div></div>
+<div id="toast"></div>
+<script>
+  const pages={access:'模型访问',models:'模型与服务',groups:'外部用户组',events:'阻断与风险',policy:'策略与健康'};
+  const roleAccess={user:['access'],externalAdmin:['access','groups'],modelAdmin:['access','models'],securityOps:['access','events','policy'],auditor:['events','policy'],platformAdmin:['access','models','groups','events','policy']};
+  const requirementText={
+    'GW-FR-001':'所有调用进入统一网关，在建立上游连接前完成决定。','GW-FR-004':'外部服务实例固定登记域名、端口、路径、地域和凭证引用。','GW-FR-006':'外部资格按审批用户组、成员有效期和版本管理。','GW-FR-007':'私有模型执行身份、模型授权和禁止能力检查。','GW-FR-008':'外部模型额外执行用户资格、实例准入和确定性内容检查。','GW-FR-010':'可确认的 Secret 在离开公司控制域前同步阻断。','GW-FR-012':'运营角色可按用户、模型、原因和时间查询决定。','GW-FR-014':'风险事件只按单用户聚合。','GW-FR-015':'策略经完整性和审批校验后才可灰度发布。','GW-FR-016':'有效旧版本可经确认快速回滚。','GW-FR-017':'展示关键依赖、失败策略和健康事件。','GW-FR-018':'证据默认掩码，明文访问需要审批并二次审计。','GW-FR-020':'模型、实例、用户组、策略和健康变更形成不可篡改时间线。','GW-SR-001':'一期只有企业人员身份和最终 Prompt 可信。','GW-SR-004':'外部资格与具体模型授权必须同时成立。','GW-SR-005':'外部目的地逐项精确匹配已准入实例。','GW-SR-007':'网关不是通用代理，不接受任意上游。','GW-SR-009':'只允许或阻断，不改写、不脱敏放行、不自动回退。','GW-SR-010':'外部路径关键安全依赖不可验证时失败关闭。','GW-SR-014':'不得跨用户合并事件或建立关系图。'};
+  let currentPage='access',detectorDown=false,pendingAction=null;
+  document.querySelectorAll('nav [data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
+  document.getElementById('roleSelect').addEventListener('change',()=>showPage(currentPage));
+  function showPage(name){
+    currentPage=name;const role=document.getElementById('roleSelect').value;const allowed=roleAccess[role].includes(name);
+    document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',allowed&&p.dataset.page===name));
+    document.getElementById('pageTitle').textContent=pages[name];document.getElementById('denied').classList.toggle('show',!allowed);
+    document.querySelectorAll('.admin-action').forEach(b=>b.disabled=!['externalAdmin','modelAdmin','platformAdmin'].includes(role));
+    document.querySelectorAll('.policy-action,.health-action').forEach(b=>b.disabled=role!=='platformAdmin');
+    document.querySelectorAll('.evidence-action').forEach(b=>b.disabled=!['securityOps','auditor','platformAdmin'].includes(role));
+  }
+  function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+  function confirmAction(title,body,action){pendingAction=action;document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').textContent=body;document.getElementById('modal').classList.add('show')}
+  function audit(event,result){const row=document.createElement('tr');row.innerHTML=`<td>刚刚</td><td>${event}</td><td>${document.getElementById('roleSelect').selectedOptions[0].text}</td><td>${result}</td>`;document.getElementById('auditRows').prepend(row)}
+  document.getElementById('modalCancel').onclick=()=>{pendingAction=null;document.getElementById('modal').classList.remove('show')};
+  document.getElementById('modalConfirm').onclick=()=>{document.getElementById('modal').classList.remove('show');if(pendingAction)pendingAction();pendingAction=null};
+
+  const modelSelect=document.getElementById('modelSelect');
+  modelSelect.onchange=()=>{document.getElementById('externalNote').hidden=modelSelect.value!=='external';if(modelSelect.value==='unauthorized')document.getElementById('scenarioSelect').value='unauthorized'};
+  document.getElementById('sendRequest').onclick=()=>{
+    const model=modelSelect.value,scenario=document.getElementById('scenarioSelect').value,out=document.getElementById('requestResult');let blocked=false,code='',title='',details='';
+    if(model==='external'&&detectorDown){blocked=true;code='GW-503-CRITICAL_DEPENDENCY_UNAVAILABLE';title='BLOCK · 关键安全依赖不可用';details='确定性内容检测当前不可验证。请求未连接外部供应商，也不会自动回退私有模型。'}
+    else if(model==='unauthorized'||scenario==='unauthorized'){blocked=true;code='GW-403-MODEL_NOT_AUTHORIZED';title='BLOCK · 模型未授权';details='当前人员没有该模型的有效访问授权。'}
+    else if(scenario==='secret'){blocked=true;code='GW-422-DETERMINISTIC_CONTENT_BLOCKED';title='BLOCK · 检出可确认凭证';details='在 Prompt 第 2 行发现 AKIA••••9Q2F。请移除凭证后重新提交；完整值不会显示在普通日志。'}
+    else if(scenario==='capability'){blocked=true;code='GW-422-CAPABILITY_FORBIDDEN';title='BLOCK · 禁止联网能力';details='请求字段 tools[0].web_search 不被允许。'}
+    else if(scenario==='rate'){blocked=true;code='GW-429-RATE_LIMITED';title='BLOCK · 个人调用限额';details='当前用户已达到一分钟请求上限，请稍后重试。'}
+    else{title='ALLOW · 已通过网关门禁';details=model==='external'?'全部外部检查完成；现在才连接固定服务实例。':'身份、模型授权和禁止能力检查完成；内容风险进入异步审计。'}
+    out.className=`notice ${blocked?'bad':'ok'}`;out.innerHTML=`<div class="result-title"><span class="status ${blocked?'bad':'ok'}">${blocked?'BLOCK':'ALLOW'}</span>${title}</div><p>${details}</p><div class="result-meta"><span>请求编号</span><code>req-demo-${Date.now().toString().slice(-5)}</code><span>策略版本</span><code>v3.4.2</code><span>目标边界</span><span>${model==='external'?'受控外部服务':'公司控制域'}</span><span>错误码</span><code>${code||'—'}</code><span>上游首字节</span><strong>${blocked?'0 字节':'决定完成后发送'}</strong></div>`;
+  };
+
+  document.getElementById('applyFilter').onclick=()=>{const u=document.getElementById('filterUser').value,m=document.getElementById('filterModel').value,r=document.getElementById('filterReason').value;let visible=0;document.querySelectorAll('#decisionRows tr').forEach(row=>{const show=(!u||row.dataset.user===u)&&(!m||row.dataset.model===m)&&(!r||row.dataset.reason===r);row.hidden=!show;if(show)visible++});toast(`筛选完成：${visible} 条记录`)};
+  document.getElementById('addMember').onclick=()=>confirmAction('确认添加外部模型资格',`添加 ${document.getElementById('memberName').value}，有效期至 ${document.getElementById('memberExpiry').value}；这不会自动授予具体模型权限。`,()=>{const row=document.createElement('tr');row.innerHTML=`<td>${document.getElementById('memberName').value}</td><td>待同步组织</td><td>${document.getElementById('memberExpiry').value}</td><td>${document.getElementById('approvalId').value}</td><td><button class="btn danger remove-member">移除</button></td>`;document.getElementById('memberRows').append(row);toast('成员已添加，组版本更新为 ext-group-23')});
+  document.getElementById('memberRows').onclick=e=>{if(e.target.classList.contains('remove-member'))confirmAction('确认移除成员','移除后其外部模型资格立即失效，已有具体模型授权不能单独使其通过。',()=>{e.target.closest('tr').remove();toast('成员已移除并完成审计')})};
+  document.getElementById('registerModel').onclick=()=>confirmAction('登记服务实例','演示登记固定目的地 api.new.example:443；生产操作还需审批和凭证引用。',()=>toast('演示实例已进入 PENDING_APPROVAL'));
+  document.getElementById('publishPolicy').onclick=()=>confirmAction('确认 10% 灰度发布','候选 v3.5.0 已通过完整性与审批校验。发布不会修改请求，也不会放宽失败关闭。',()=>{audit('策略灰度发布','v3.5.0 · 10% CANARY');toast('灰度发布已开始')});
+  document.getElementById('rollbackPolicy').onclick=()=>confirmAction('确认策略回滚','回滚到已验证的 v3.4.1，目标是在 5 分钟内完成全部节点恢复。',()=>{audit('策略回滚','v3.4.1 · 成功');toast('已回滚到 v3.4.1')});
+  document.getElementById('evidenceAccess').onclick=()=>confirmAction('申请查看受控证据','默认仅展示掩码。查看明文需独立审批、限时会话，并记录字段范围与访问时长。',()=>toast('证据访问申请已提交'));
+  document.getElementById('toggleDetector').onclick=()=>{detectorDown=!detectorDown;const s=document.getElementById('detectorStatus'),b=document.getElementById('toggleDetector');s.textContent=detectorDown?'UNAVAILABLE':'HEALTHY';s.className=`status ${detectorDown?'bad':'ok'}`;b.textContent=detectorDown?'恢复检测依赖':'模拟检测依赖故障';audit('确定性检测健康变化',detectorDown?'UNAVAILABLE · 外部失败关闭':'HEALTHY · 已恢复');toast(detectorDown?'外部请求现在强制 BLOCK':'检测依赖已恢复')};
+
+  document.querySelectorAll('[data-requirement]').forEach(el=>el.addEventListener('click',event=>{const raw=event.currentTarget.dataset.requirement;const ids=raw.match(/GW-(?:FR|SR)-\d{3}/g)||[raw];document.getElementById('reqTitle').textContent=ids.join(' / ');document.getElementById('reqBody').textContent=ids.map(id=>requirementText[id]||'该页面元素已映射到需求规格中的同名要求。').join('\n');document.getElementById('reqDrawer').classList.add('show')}));
+  document.getElementById('closeReq').onclick=()=>document.getElementById('reqDrawer').classList.remove('show');
+  showPage('access');modelSelect.onchange();
+</script>
+</body>
+</html>

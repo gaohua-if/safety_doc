@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企业知识库访问与维护原型</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--bg:#f4f7fb;--panel:#fff;--ink:#182233;--muted:#64748b;--line:#d9e1ec;--navy:#17345f;--blue:#2563eb;--green:#087f5b;--amber:#9a5b00;--red:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}.top{background:var(--navy);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;gap:20px}.brand{font-weight:700;font-size:17px}.identity{opacity:.9}
+    .tabs{display:flex;gap:5px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);overflow:auto}.tab{border:0;background:transparent;color:var(--muted);padding:9px 13px;border-radius:7px;cursor:pointer;white-space:nowrap}.tab[aria-selected="true"]{background:#eaf1ff;color:#174ea6;font-weight:700}main{padding:18px}.screen{display:none;max-width:1400px;margin:auto}.screen.active{display:block}.context{display:flex;flex-wrap:wrap;gap:18px;padding:10px 14px;margin-bottom:14px;background:#eef4ff;border:1px solid #c9d8f4;border-radius:9px}.context strong{color:#174ea6}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:240px 1fr 300px;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(30,54,88,.06)}.head{padding:11px 14px;border-bottom:1px solid var(--line);background:#fbfcfe;font-weight:700}.body{padding:14px}.card{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px}.card h3{margin:3px 0}.muted{color:var(--muted)}
+    .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#eaf1ff;color:#174ea6}.badge.green{background:#e8f7f1;color:var(--green)}.badge.amber{background:#fff4dc;color:var(--amber)}.badge.red{background:#fff0ee;color:var(--red)}.req{display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid #b9c8dd;border-radius:5px;color:#51647d;background:#f7f9fc;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}.btn{border:0;border-radius:7px;padding:9px 12px;background:#e9eef5;color:#31445d;cursor:pointer}.btn.primary{background:var(--blue);color:#fff}.btn.danger{background:#fff0ee;color:var(--red);border:1px solid #f2b6af}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:9px 10px;background:#fff;color:var(--ink);margin:4px 0 10px}textarea{min-height:80px;resize:vertical}label{display:block;font-weight:600}.notice,.success,.error{padding:10px 12px;border-radius:8px;margin:10px 0}.notice{background:#fff9ea;border:1px solid #f0c67a;color:#744100}.success{background:#edf9f3;border:1px solid #a7ddc6;color:#086142}.error{background:#fff4f2;border:1px solid #f0aaa2;color:#7f1d16}.status{min-height:22px;margin-top:8px}
+    table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f7f9fc;color:#526176}.tree{list-style:none;padding-left:14px}.tree li{padding:5px 0}.tree ul{border-left:1px solid #cbd5e1;list-style:none;margin-left:7px;padding-left:16px}.menu{list-style:none;padding:4px;margin:0}.menu li{padding:9px 10px;border-radius:7px}.menu li.active{background:#eaf1ff;color:#174ea6;font-weight:700}
+    @media(max-width:950px){.grid2,.grid3{grid-template-columns:1fr}.identity{display:none}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="brand">企业知识库访问与维护 · 低保真原型</div><div class="identity">张工 · 研发体系 / 芯片研发部 / 后端设计组</div></header>
+  <nav class="tabs" role="tablist" aria-label="原型页面">
+    <button class="tab" role="tab" aria-selected="true" data-screen="portal">知识库门户</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="request">个人访问申请</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="owner">负责人授权中心</button>
+    <button class="tab" role="tab" aria-selected="false" data-screen="admin">数据管理员</button>
+  </nav>
+  <main>
+    <section class="screen active" id="portal" role="tabpanel" data-page="P1" data-requirement="KB-FR-001 KB-FR-002 KB-FR-010 KB-FR-011 KB-SR-005 KB-SR-008">
+      <div class="context"><span>人员：<strong>张工</strong></span><span>一级业务体系：<strong>研发体系</strong></span><span>部门：<strong>芯片研发部</strong></span><span>组：<strong>后端设计组</strong></span><span>个人：<strong>张工</strong></span><span>渠道：<strong id="channel">用户本人</strong></span><span class="req">KB-FR-001 · KB-SR-002</span></div>
+      <div class="grid2">
+        <div class="panel"><div class="head">我的知识库 <span class="req">KB-FR-001 · KB-FR-010</span></div><div class="body">
+          <div class="card"><span class="badge green">可访问 · 组授权</span><h3>后端设计规范</h3><p>授权来源：后端设计组 · 负责人：王工</p><button class="btn primary search" data-requirement="KB-FR-010 KB-SR-006">进入检索</button></div>
+          <div class="card"><span class="badge green">可访问 · 部门授权</span><h3>芯片研发工程制度</h3><p>授权来源：芯片研发部 · 负责人：李工</p><button class="btn primary search" data-requirement="KB-FR-010 KB-SR-007">进入检索</button></div>
+          <div class="card"><span class="badge amber">可见但需申请</span><h3>产品缺陷复盘库</h3><p>对研发体系目录可见，尚无检索权限。</p><button class="btn apply" data-requirement="KB-FR-003">申请访问</button></div>
+          <div class="notice" data-requirement="KB-FR-002 KB-SR-005"><strong>不可见资源：</strong>隐藏知识库不进入普通目录、搜索建议、数量统计或最近访问；本页不展示名称和数量。</div>
+          <div id="search-result" class="status" aria-live="polite"></div>
+        </div></div>
+        <div class="panel"><div class="head">Code Agent 代表检索 <span class="req">KB-FR-011 · KB-SR-008</span></div><div class="body">
+          <p>Code Agent 不属于项目或仓库，只继承当前发起人的最终有效权限。</p>
+          <table><tbody><tr><th>发起人</th><td>张工</td></tr><tr><th>组织路径</th><td>研发体系 → 芯片研发部 → 后端设计组 → 张工</td></tr><tr><th>可检索集合</th><td>与“我的知识库”一致</td></tr><tr><th>Agent 调用号</th><td>AGT-7C21</td></tr></tbody></table>
+          <div class="actions"><button class="btn" id="switch-agent" data-requirement="KB-FR-011">切换为 Code Agent 渠道</button><button class="btn danger" id="simulate-deny" data-requirement="KB-FR-008 KB-SR-004">模拟发起人被显式拒绝</button></div>
+          <div class="notice">人员转组、离职或被个人显式拒绝后，Agent 同步失去权限。</div>
+          <label for="hidden-ref">隐藏知识库邀请或编号</label><input id="hidden-ref" placeholder="演示有效邀请：INV-KB-2026"><button class="btn" id="lookup" data-requirement="KB-FR-002 KB-SR-005">查找并申请</button><div id="lookup-result" class="status" aria-live="polite"></div>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="request" role="tabpanel" data-page="P2" data-requirement="KB-FR-003 KB-FR-004 KB-SR-011">
+      <div class="context"><span>申请人：<strong>张工</strong></span><span>当前组织路径：<strong>研发体系 / 芯片研发部 / 后端设计组</strong></span><span>申请类型：<strong>个人 SEARCH 权限</strong></span></div>
+      <div class="grid2">
+        <form class="panel" id="request-form"><div class="head">个人访问申请 <span class="req">KB-FR-003 · KB-SR-011</span></div><div class="body">
+          <p><span class="badge amber">目录可见，内容未授权</span></p><h3>产品缺陷复盘库</h3><p>负责人：赵工 · 申请前不展示内容目录、文档数量和成员。</p>
+          <label>申请动作</label><input value="检索使用（SEARCH）" readonly><label for="duration">申请期限</label><select id="duration"><option>30 天</option><option selected>90 天</option></select>
+          <label for="reason">使用目的</label><textarea id="reason" required placeholder="说明为什么需要检索此知识库"></textarea>
+          <div class="notice">普通用户只能申请个人权限。负责人如需覆盖整个组，必须另行创建组授权并确认影响范围。</div>
+          <button class="btn primary" type="submit" data-requirement="KB-FR-003 KB-SR-011">提交给知识库负责人</button><div id="request-result" class="status" aria-live="polite"></div>
+        </div></form>
+        <div class="panel"><div class="head">申请状态</div><div class="body"><table><thead><tr><th>知识库</th><th>状态</th><th>审批人</th></tr></thead><tbody><tr><td>验证方法库</td><td><span class="badge amber">待审批</span></td><td>陈工</td></tr><tr><td>工艺经验库</td><td><span class="badge red">已拒绝</span></td><td>刘工</td></tr></tbody></table><p class="muted">组织关系变化后，待审批申请会显示新旧路径差异，由负责人重新判断。</p></div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="owner" role="tabpanel" data-page="P3" data-requirement="KB-FR-005 KB-FR-006 KB-FR-008 KB-FR-012 KB-SR-003 KB-SR-004">
+      <div class="context"><span>管理身份：<strong>知识库负责人</strong></span><span>知识库：<strong>产品缺陷复盘库</strong></span><span>当前负责人：<strong>赵工</strong></span></div>
+      <div class="grid3">
+        <aside class="panel"><div class="head">四层组织范围 <span class="req">KB-FR-006 · KB-SR-003</span></div><div class="body"><ul class="tree"><li><strong>一级业务体系：研发体系</strong><ul><li>部门：芯片研发部<ul><li class="muted">组：前端设计组（兄弟组）</li><li><strong>组：后端设计组</strong><ul><li>个人：张工</li><li>个人：陈工</li></ul></li></ul></li><li class="muted">部门：软件研发部（兄弟部门）</li></ul></li></ul><div class="notice">组织授权只沿选中节点向下继承，不跨兄弟体系、部门或组；层级不会延伸到项目、仓库或 Agent。</div></div></aside>
+        <div class="panel"><div class="head">待审批：张工 <span class="req">KB-FR-005</span></div><div class="body"><p><strong>当前路径：</strong>研发体系 / 芯片研发部 / 后端设计组 / 张工</p><p><strong>申请：</strong>个人 SEARCH，90 天</p><p><strong>用途：</strong>定位当前产品同类缺陷</p><label for="approve-duration">批准期限</label><select id="approve-duration"><option>30 天</option><option selected>90 天</option></select><div class="actions"><button class="btn primary" id="approve" data-requirement="KB-FR-005">批准个人权限</button><button class="btn danger" id="reject" data-requirement="KB-FR-005">拒绝</button></div><div id="decision-result" class="status" aria-live="polite"></div><hr><h3>组织授权 <span class="req">KB-FR-006</span></h3><label for="org-level">授权层级</label><select id="org-level"><option>组</option><option>部门</option><option>一级业务体系</option></select><label for="org-target">授权目标</label><select id="org-target"><option>后端设计组（预计 28 人）</option><option>芯片研发部（预计 146 人）</option><option>研发体系（预计 380 人）</option></select><button class="btn" id="grant-org" data-requirement="KB-FR-006 KB-SR-003">创建组织授权</button><div id="grant-result" class="status" aria-live="polite"></div></div></div>
+        <aside class="panel"><div class="head">个人例外与角色</div><div class="body"><h3>个人显式拒绝 <span class="req">KB-FR-008 · KB-SR-004</span></h3><label for="deny-person">人员</label><input id="deny-person" value="陈工"><label for="deny-reason">原因</label><input id="deny-reason" placeholder="必须填写原因"><button class="btn danger" id="deny" data-requirement="KB-FR-008 KB-SR-004">从继承授权中排除</button><div id="deny-result" class="status" aria-live="polite"></div><hr><h3>数据管理员 <span class="req">KB-FR-012 · KB-SR-009</span></h3><p>孙工 <span class="badge green">有效</span></p><button class="btn" data-requirement="KB-FR-012">分配数据管理员</button><p class="muted">负责人默认不能修改或发布内容；兼任时两个动作分别鉴权、分别审计。</p></div></aside>
+      </div>
+    </section>
+
+    <section class="screen" id="admin" role="tabpanel" data-page="P4" data-requirement="KB-FR-013 KB-FR-014 KB-FR-015 KB-SR-009 KB-SR-010">
+      <div class="context"><span>当前管理角色：<strong id="admin-role-label">数据管理员</strong></span><span>知识库：<strong>后端设计规范</strong></span><span>稳定版本：<strong id="stable">v3.2</strong></span><span class="req">KB-FR-013～015 · KB-SR-009～010</span></div>
+      <div class="grid3">
+        <aside class="panel"><div class="head">角色与内容目录</div><div class="body"><label for="admin-role">原型角色切换</label><select id="admin-role"><option value="data-admin">数据管理员</option><option value="owner">仅知识库负责人</option></select><div id="role-result" class="status" aria-live="polite"></div></div><ul class="menu"><li class="active">布局布线规范</li><li>时序收敛规范</li><li>功耗检查清单</li><li>历史版本</li></ul><div class="body"><button class="btn maintain-control" data-requirement="KB-FR-013 KB-SR-009">新增内容</button></div></aside>
+        <div class="panel"><div class="head">待发布草稿 v3.3 <span class="req">KB-FR-013 · KB-FR-015</span></div><div class="body"><label>标题</label><input class="maintain-control" value="布局布线设计规范"><label>内容或文件</label><textarea class="maintain-control">宏单元布局与电源网络约束……</textarea><p>变更：新增 2 个文档，更新 1 个文档，删除 0 个文档</p><div class="actions"><button class="btn maintain-control" id="save" data-requirement="KB-FR-013">保存草稿</button><button class="btn primary maintain-control" id="publish" data-requirement="KB-FR-015 KB-SR-010">发布并更新索引</button><button class="btn danger maintain-control" id="publish-fail" data-requirement="KB-FR-014 KB-FR-015 KB-SR-010">模拟发布失败</button></div><div id="publish-result" class="status" aria-live="polite"></div></div></div>
+        <aside class="panel"><div class="head">版本与索引状态 <span class="req">KB-FR-016 · KB-SR-010</span></div><div class="body"><p>当前发布：<strong id="current">v3.2</strong></p><p>草稿：v3.3 <span class="badge" id="draft-state">DRAFT</span></p><p>解析检查：<span class="badge green" id="validation-state">通过</span></p><p>权限元数据：<span class="badge green">通过</span></p><p>索引：<span class="badge amber" id="index-state">等待发布</span></p><p class="muted">草稿、构建中索引与稳定索引隔离。失败或超时时继续使用上一稳定版本，不产生半完成在线结果。</p></div></aside>
+      </div>
+    </section>
+  </main>
+  <script>
+    const tabs=[...document.querySelectorAll('.tab')],screens=[...document.querySelectorAll('.screen')];function show(id){tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.screen===id)));screens.forEach(s=>s.classList.toggle('active',s.id===id))}tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.screen)));
+    document.querySelectorAll('.search').forEach(b=>b.addEventListener('click',()=>document.getElementById('search-result').innerHTML='<div class="success"><strong>ALLOW</strong> · 已在线校验当前组织版本和逐库授权，可进入检索。</div>'));document.querySelectorAll('.apply').forEach(b=>b.addEventListener('click',()=>show('request')));
+    document.getElementById('switch-agent').addEventListener('click',e=>{document.getElementById('channel').textContent='Code Agent（代表发起人：张工）';document.getElementById('search-result').innerHTML='<div class="success">Agent 发起人绑定有效；可见与可检索集合和张工人工访问完全一致。</div>';e.target.textContent='已切换；无独立 Agent 授权';e.target.disabled=true});document.getElementById('simulate-deny').addEventListener('click',()=>document.getElementById('search-result').innerHTML='<div class="error"><strong>DENY</strong> · 张工的个人显式拒绝优先于组/部门/体系允许；人工和 Code Agent 同步失去权限。</div>');document.getElementById('lookup').addEventListener('click',()=>{const v=document.getElementById('hidden-ref').value.trim();const ok=v==='INV-KB-2026';document.getElementById('lookup-result').innerHTML=ok?'<div class="success">邀请有效，只展示名称、负责人和个人申请入口。</div>':'<div class="error">资源或邀请不可用。</div>';if(ok)setTimeout(()=>show('request'),500)});
+    document.getElementById('request-form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('request-result').innerHTML='<div class="success">个人访问申请已提交给负责人赵工。</div>'});document.getElementById('approve').addEventListener('click',()=>document.getElementById('decision-result').innerHTML='<div class="success">已生成 90 天个人授权。</div>');document.getElementById('reject').addEventListener('click',()=>document.getElementById('decision-result').innerHTML='<div class="error">申请已拒绝。</div>');
+    document.getElementById('grant-org').addEventListener('click',()=>document.getElementById('grant-result').innerHTML='<div class="success">授权已创建并只沿选中节点向下继承，不覆盖兄弟节点。</div>');document.getElementById('deny').addEventListener('click',()=>{const r=document.getElementById('deny-reason').value.trim();document.getElementById('deny-result').innerHTML=r?'<div class="success">个人显式拒绝已生效，优先于个人和全部组织允许授权。</div>':'<div class="error">个人显式拒绝必须填写原因。</div>'});
+    const role=document.getElementById('admin-role'),controls=[...document.querySelectorAll('.maintain-control')];function applyRole(){const allowed=role.value==='data-admin';document.getElementById('admin-role-label').textContent=allowed?'数据管理员':'仅知识库负责人';controls.forEach(c=>c.disabled=!allowed);document.getElementById('role-result').innerHTML=allowed?'<div class="success">DATA_ADMIN 有效：可维护草稿和发布。</div>':'<div class="error">KNOWLEDGE_UPDATE_FORBIDDEN：负责人不默认拥有内容维护或发布权。</div>'}role.addEventListener('change',applyRole);applyRole();
+    document.getElementById('save').addEventListener('click',()=>document.getElementById('publish-result').innerHTML='<div class="success">草稿 v3.3 已保存，仍与用户在线索引隔离。</div>');document.getElementById('publish').addEventListener('click',e=>{const b=e.target;b.disabled=true;document.getElementById('draft-state').textContent='VALIDATING';document.getElementById('index-state').textContent='构建中';document.getElementById('publish-result').innerHTML='<div class="notice">新索引构建中；用户继续使用当前稳定版本。</div>';setTimeout(()=>{document.getElementById('draft-state').textContent='PUBLISHED';document.getElementById('index-state').textContent='已发布';document.getElementById('stable').textContent='v3.3';document.getElementById('current').textContent='v3.3';document.getElementById('publish-result').innerHTML='<div class="success">内容版本和索引别名已原子切换到 v3.3，没有中间版本可见。</div>';b.disabled=false},900)});document.getElementById('publish-fail').addEventListener('click',()=>{document.getElementById('draft-state').textContent='FAILED';document.getElementById('validation-state').textContent='失败';document.getElementById('validation-state').className='badge red';document.getElementById('index-state').textContent='未切换';document.getElementById('publish-result').innerHTML='<div class="error">VALIDATION_FAILED：v3.3 发布失败；上一稳定版本和在线索引保持不变。</div>'});
+  </script>
+</body>
+</html>
